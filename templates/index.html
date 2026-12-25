@@ -312,7 +312,7 @@ body {
 
 <div class="app">
 
-    <div class="logo"><img src="/static/franky-icon.png" alt="FRANKY AI" style="width:40px;height:40px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:10px;"> FRANKY WANNIANG AI PRO</div>
+    <div class="logo"><img src="/static/franky-icon.png" alt="FRANKY WANNIANG AI PRO" style="width:40px;height:40px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:10px;"> FRANKY WANNIANG AI PRO</div>
 
     <button class="new-chat" onclick="newChat()">
       ＋ &nbsp; New Chat
@@ -323,7 +323,6 @@ body {
 
     <div class="sidebar-bottom">
       FRANKY WANNIANG AI PRO<br>
-      Powered by Gemini AI
   </aside>
 
   <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
@@ -332,12 +331,12 @@ body {
 
     <div class="topbar">
       <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-      <div class="top-title">FRANKY AI PRO</div>
+      <div class="top-title">FRANKY WANNIANG AI PRO</div>
     </div>
 
     <div id="chat">
       <div class="welcome" id="welcome">
-        <div class="welcome-logo">🤖</div>
+        <div class="welcome-logo"></div>
         <h2>How can I help you today?</h2>
         <p>Khublei! Nga dei FRANKY WANNIANG AI PRO.</p>
         <p>Kylli ïa nga kano kano ka jingkylli.</p>
@@ -349,7 +348,7 @@ body {
         <input
           id="message"
           type="text"
-          placeholder="Message FRANKY AI..."
+          placeholder="Message FRANKY WANNIANG AI PRO..."
           autocomplete="off"
         >
         <button class="send-btn" id="sendBtn"
@@ -357,7 +356,7 @@ body {
       </div>
 
       <div class="footer-note">
-        FRANKY AI PRO can make mistakes. Check important information.
+        FRANKY WANNIANG AI PRO can make mistakes. Check important information.
       </div>
     </div>
 
@@ -394,7 +393,7 @@ function renderChat() {
   if (!currentChat || currentChat.messages.length === 0) {
     chat.innerHTML = `
       <div class="welcome">
-        <div class="welcome-logo">🤖</div>
+        <div class="welcome-logo"></div>
         <h2>How can I help you today?</h2>
         <p>Khublei! Nga dei FRANKY WANNIANG AI PRO.</p>
         <p>Kylli ïa nga kano kano ka jingkylli.</p>
@@ -437,7 +436,7 @@ function addMessage(text, type, scroll = true) {
 
   const avatar = document.createElement("div");
   avatar.className = "avatar";
-  avatar.textContent = type === "user" ? "👤" : "🤖";
+  avatar.textContent = type === "user" ? "👤" :
 
   const content = document.createElement("div");
   content.className = "msg-content";
@@ -513,7 +512,7 @@ async function sendMessage() {
     saveChats();
 
   } catch (error) {
-    loading.textContent = "Ym lah ban pyniasoh bad FRANKY AI. Sngewbha pyrshang biang.";
+    loading.textContent = "Ym lah ban pyniasoh bad FRANKY WANNIANG AI PRO. Sngewbha pyrshang biang.";
     loading.classList.remove("typing");
   }
 
