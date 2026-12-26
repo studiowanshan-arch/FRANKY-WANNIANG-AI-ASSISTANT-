@@ -301,6 +301,90 @@ body {
   line-height: 1.5;
 }
 
+
+/* CHATGPT STYLE ATTACHMENT BUTTONS */
+.input-box {
+  max-width: 800px;
+  width: 100%;
+  margin: auto;
+  background: #303030;
+  border: 1px solid #606060;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  gap: 8px;
+  min-height: 64px;
+  box-sizing: border-box;
+}
+
+.attach-btn, .mic-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 50%;
+  border: none;
+  background: #454545;
+  color: white;
+  font-size: 21px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.attach-btn:active, .mic-btn:active {
+  background: #666;
+  transform: scale(0.95);
+}
+
+.input-box input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  color: white;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  padding: 10px 2px;
+}
+
+.send-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  border: none;
+  background: white;
+  color: #111;
+  font-size: 23px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media(max-width: 500px) {
+  .input-area {
+    padding: 10px 8px max(14px, env(safe-area-inset-bottom));
+  }
+  .input-box {
+    gap: 5px;
+    padding: 8px;
+  }
+  .attach-btn, .mic-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    font-size: 18px;
+  }
+  .send-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+}
+
 /* OVERLAY */
 .overlay {
   display: none;
@@ -375,6 +459,62 @@ body {
     font-size: 10px;
   }
 }
+
+/* FRANKY AI IMAGE STUDIO */
+.image-studio {
+  padding: 12px 16px;
+  max-width: 800px;
+  margin: auto;
+  width: 100%;
+}
+.studio-title {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+.studio-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.studio-buttons button,
+#imageGenerateBtn {
+  background: #303030;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 10px;
+  padding: 10px 13px;
+  cursor: pointer;
+}
+.image-tool {
+  margin-top: 12px;
+  padding: 12px;
+  background: #252525;
+  border-radius: 12px;
+}
+#imagePrompt {
+  display: block;
+  width: 100%;
+  min-height: 75px;
+  margin: 10px 0;
+  padding: 10px;
+  background: #303030;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 9px;
+}
+#imageUpload {
+  color: white;
+  max-width: 100%;
+}
+#imageStatus {
+  color: #aaa;
+}
+#downloadImage {
+  display: inline-block;
+  margin-top: 10px;
+  color: #8ab4f8;
+}
+
 </style>
 </head>
 
@@ -432,9 +572,41 @@ body {
 
     </div>
 
+
+    <div class="image-studio">
+      <div class="studio-title">🎨 FRANKY AI IMAGE STUDIO</div>
+
+      <div class="studio-buttons">
+        <button onclick="showImageTool('generate')">🎨 Generate Image</button>
+        <button onclick="showImageTool('thumbnail')">▶ Thumbnail</button>
+        <button onclick="showImageTool('edit')">✨ Edit Photo</button>
+      </div>
+
+      <div id="imageTool" class="image-tool" style="display:none;">
+        <input type="file" id="imageUpload" accept="image/*">
+        <textarea id="imagePrompt"
+          placeholder="Batai ïa ka dur kaba phi kwah..."></textarea>
+        <button id="imageGenerateBtn" onclick="runImageTool()">
+          Generate / Edit Image
+        </button>
+        <p id="imageStatus"></p>
+        <img id="generatedImage" style="display:none;width:100%;max-width:500px;border-radius:12px;">
+        <a id="downloadImage" style="display:none;" download="franky-image.png">
+          ⬇ Download Image
+        </a>
+      </div>
+    </div>
     <div class="input-area">
 
       <div class="input-box">
+
+        <button type="button" class="attach-btn" onclick="document.getElementById('cameraUpload').click()" title="Camera">📷</button>
+        <button type="button" class="attach-btn" onclick="document.getElementById('photoUpload').click()" title="Photo">🖼️</button>
+        <button type="button" class="attach-btn" onclick="document.getElementById('fileUpload').click()" title="File">📎</button>
+
+        <input type="file" id="cameraUpload" accept="image/*" capture="environment" hidden onchange="selectAttachment(this)">
+        <input type="file" id="photoUpload" accept="image/*" hidden onchange="selectAttachment(this)">
+        <input type="file" id="fileUpload" accept=".pdf,.txt,.doc,.docx,.csv" hidden onchange="selectAttachment(this)">
 
         <input
           id="message"
@@ -442,6 +614,8 @@ body {
           placeholder="Message FRANKY WANNIANG AI PRO..."
           autocomplete="off"
         >
+
+        <button type="button" class="mic-btn" id="micBtn" onclick="startVoiceInput()" title="Speak">🎙️</button>
 
         <button class="send-btn"
                 id="sendBtn"
@@ -654,6 +828,42 @@ async function sendMessage() {
   input.focus();
 }
 
+
+function startVoiceInput() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice input ym pat kyrshan ha kane ka browser. Sngewbha pyndonkam da Chrome.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  const mic = document.getElementById("micBtn");
+  mic.textContent = "🔴";
+
+  recognition.onresult = function(event) {
+    const spokenText = event.results[0][0].transcript;
+    const input = document.getElementById("message");
+    input.value = (input.value + " " + spokenText).trim();
+    input.focus();
+  };
+
+  recognition.onerror = function(event) {
+    alert("Voice error: " + event.error);
+  };
+
+  recognition.onend = function() {
+    mic.textContent = "🎙️";
+  };
+
+  recognition.start();
+}
+
 function toggleSidebar() {
   document.getElementById("sidebar").classList.toggle("open");
   document.getElementById("overlay").classList.toggle("show");
@@ -673,9 +883,121 @@ document.getElementById("message").addEventListener("keydown", e => {
 
 renderHistory();
 renderChat();
+
+function showImageTool(mode) {
+  const panel = document.getElementById("imageTool");
+  const upload = document.getElementById("imageUpload");
+  const prompt = document.getElementById("imagePrompt");
+
+  panel.style.display = "block";
+  upload.style.display = mode === "edit" ? "block" : "none";
+
+  if (mode === "generate") {
+    prompt.placeholder = "Batai ïa ka dur kaba phi kwah ban shna...";
+  } else if (mode === "thumbnail") {
+    prompt.placeholder = "Batai ïa ka YouTube thumbnail kaba phi kwah...";
+  } else {
+    prompt.placeholder = "Batai kumno phi kwah ban edit ïa ka dur...";
+  }
+
+  panel.dataset.mode = mode;
+  panel.scrollIntoView({behavior: "smooth"});
+}
+
+async function runImageTool() {
+  const panel = document.getElementById("imageTool");
+  const mode = panel.dataset.mode;
+  const prompt = document.getElementById("imagePrompt").value.trim();
+  const upload = document.getElementById("imageUpload").files[0];
+  const status = document.getElementById("imageStatus");
+  const button = document.getElementById("imageGenerateBtn");
+  const preview = document.getElementById("generatedImage");
+  const download = document.getElementById("downloadImage");
+
+  if (!prompt) {
+    status.textContent = "Sngewbha thoh jingbatai shwa.";
+    return;
+   }
+
+  if (mode === "edit" && !upload) {
+    status.textContent = "Sngewbha upload ïa ka dur shwa.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "FRANKY AI dang trei... Sngewbha ap.";
+  preview.style.display = "none";
+  download.style.display = "none";
+
+  try {
+    let response;
+
+    if (mode === "edit") {
+      const form = new FormData();
+      form.append("image", upload);
+      form.append("prompt", prompt);
+
+      response = await fetch("/edit-image", {
+        method: "POST",
+        body: form
+      });
+    } else {
+      const finalPrompt = mode === "thumbnail"
+        ? "Create a professional YouTube thumbnail, landscape 16:9 format: " + prompt
+        : prompt;
+
+      response = await fetch("/generate-image", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({prompt: finalPrompt})
+      });
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Image generation failed.");
+    }
+
+    preview.src = data.image;
+    preview.style.display = "block";
+
+    download.href = data.image;
+    download.style.display = "inline-block";
+
+    status.textContent = data.message || "La dep!";
+  } catch (error) {
+    status.textContent = "AI Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
 </script>
 
 </body>
 </html>
 EOF
+
+
+<style>
+body {
+  background: #000000 !important;
+  color: white !important;
+}
+
+.user .message {
+  background: #087cff !important;
+  color: white !important;
+}
+
+.ai .message {
+  background: white !important;
+  color: black !important;
+}
+
+.input-area {
+  background: #000000 !important;
+}
+</style>
 
